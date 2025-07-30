@@ -2,6 +2,8 @@ package account
 
 import (
 	"context"
+
+	"github.com/segmentio/ksuid"
 )
 
 type Service interface {
@@ -18,14 +20,14 @@ type accountService struct {
 	repository Repository
 }
 
-func newService(r Repository) Service {
+func NewService(r Repository) Service {
 	return &accountService{r}
 }
 
 func (s *accountService) PostAccount(ctx context.Context, name string) (*Account, error) {
 	a := &Account{
 		Name: name,
-		ID:   ksuid.New().string,
+		ID:   ksuid.New().String(),
 	}
 	if err := s.repository.PutAccount(ctx, *a); err != nil {
 		return nil, err

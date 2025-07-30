@@ -9,7 +9,7 @@ import (
 )
 
 type Repository interface {
-	Close()
+	Close() error
 	PutAccount(ctc context.Context, a Account) error
 	GetAccountsByID(ctx context.Context, id string) (*Account, error)
 	ListAccounts(ctx context.Context, skip, take uint64) ([]Account, error)
@@ -28,12 +28,17 @@ func NewPostgresRepository(url string) (Repository, error) {
 	err = db.Ping()
 	if err != nil {
 		log.Println("database not connected successfully")
+		return nil, err
 	}
-	return &repo{db}, nil
+	return &repo{db: db}, nil
 }
 
 func (r *repo) Ping() error {
 	return r.db.Ping()
+}
+
+func (r *repo) Close() error {
+	return r.db.Close()
 }
 
 func (r *repo) PutAccount(ctx context.Context, a Account) error {
@@ -42,9 +47,9 @@ func (r *repo) PutAccount(ctx context.Context, a Account) error {
 }
 
 func (r *repo) GetAccountsByID(ctx context.Context, id string) (*Account, error) {
-	r.db.QueryRowContext(ctx, `SELECT id, name FROM accounts WHERE id=$1`, id)
+	row := r.db.QueryRowContext(ctx, `SELECT id, name FROM accounts WHERE id=$1`, id)
 	a := &Account{}
-	if err := rows.Scan(&a.ID, &a.Name); err != nil {
+	if err := row.Scan(&a.ID, &a.Name); err != nil {
 		return nil, err
 	}
 	return a, nil

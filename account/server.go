@@ -5,11 +5,13 @@ import (
 	"fmt"
 	"net"
 
+	"github.com/abhiii71/go-grpc-graphql-service/account/pb"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/reflection"
 )
 
 type grpcServer struct {
+	pb.UnimplementedAccountServiceServer
 	service Service
 }
 
@@ -20,35 +22,52 @@ func ListenGRPC(s Service, port int) error {
 	}
 
 	serv := grpc.NewServer()
-	// pb.(Serv,)
+	pb.RegisterAccountServiceServer(serv, &grpcServer{UnimplementedAccountServiceServer: pb.UnimplementedAccountServiceServer{}, service: s})
 	reflection.Register(serv)
 	return serv.Serve(lis)
 
 }
-func (s *grpcServer) PostAccount(ctx context.Context, req *pb.) (*pb., error) {
+func (s *grpcServer) PostAccount(ctx context.Context, req *pb.PostAccountRequest) (*pb.PostAccountResponse, error) {
 
 	account, err := s.service.PostAccount(ctx, req.Name)
 	if err != nil {
 		return nil, err
 	}
 
-	return &pb.{}
+	return &pb.PostAccountResponse{Account: &pb.Account{
+		Id:   account.ID,
+		Name: account.Name,
+	}}, nil
 }
 
-func (s *grpcServer) GetAccount(ctx context.Context, req *pb.) (*pb., error) {
-	account, err := s.service.GetAccountByID(ctx, req.ID)
+func (s *grpcServer) GetAccount(ctx context.Context, req *pb.GetAccountRequest) (*pb.GetAccountResponse, error) {
+	account, err := s.service.GetAccountByID(ctx, req.Id)
 	if err != nil {
 		return nil, err
 	}
 
-	return &pb.{}
+	return &pb.GetAccountResponse{
+		Account: &pb.Account{
+			Id:   account.ID,
+			Name: account.Name,
+		},
+	}, nil
 }
 
-func (s *grpcServer) GetAccounts(ctx context.Context, req *pb.) (*pb., error) {
-	account, err := s.service.GetAccounts(ctx, req.)
+func (s *grpcServer) GetAccounts(ctx context.Context, req *pb.GetAccountsRequest) (*pb.GetAccountsResponse, error) {
+	res, err := s.service.GetAccounts(ctx, req.Skip, req.Take)
 	if err != nil {
 		return nil, err
 	}
 
-	return &pb.{}
+	accounts := []*pb.Account{}
+	for _, p := range res {
+		accounts = append(accounts, &pb.Account{
+			Id:   p.ID,
+			Name: p.Name,
+		},
+		)
+	}
+
+	return &pb.GetAccountsResponse{Accounts: accounts}, nil
 }
