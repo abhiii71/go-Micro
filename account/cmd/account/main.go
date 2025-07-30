@@ -4,7 +4,7 @@ import (
 	"log"
 	"time"
 
-	"github.com/abhiii71/go-grpc-graphql-service/account"
+	"github.com/abhiii71/go-Micro/account"
 	"github.com/kelseyhightower/envconfig"
 	"github.com/tinrab/retry"
 )

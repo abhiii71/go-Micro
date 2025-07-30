@@ -1,4 +1,4 @@
-module github.com/abhiii71/go-grpc-graphql-service
+module github.com/abhiii71/go-Micro
 
 go 1.24.0
 

@@ -3,7 +3,7 @@ package account
 import (
 	"context"
 
-	"github.com/abhiii71/go-grpc-graphql-service/account/pb"
+	"github.com/abhiii71/go-Micro/account/pb"
 	"google.golang.org/grpc"
 )
 
