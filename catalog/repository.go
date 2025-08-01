@@ -14,7 +14,7 @@ var (
 )
 
 type Repository interface {
-	Close() error
+	Close()
 	PutProducts(ctx context.Context, p Product) error
 	GetProductById(ctx context.Context, id string) (*Product, error)
 	ListProducts(ctx context.Context, skip, take uint64) ([]Product, error)
@@ -27,9 +27,9 @@ type elasicRepository struct {
 }
 
 type productDocument struct {
-	Name        string `json:"name"`
-	Description string `json:"description"`
-	Price       string `json:"price"`
+	Name        string  `json:"name"`
+	Description string  `json:"description"`
+	Price       float64 `json:"price"`
 }
 
 func NewElasticRepository(url string) (Repository, error) {
@@ -40,11 +40,10 @@ func NewElasticRepository(url string) (Repository, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &elasicRepository(client), nil
+	return &elasicRepository{client}, nil
 }
 
 func (r *elasicRepository) Close() {
-
 }
 
 func (r *elasicRepository) PutProducts(ctx context.Context, p Product) error {
@@ -55,8 +54,7 @@ func (r *elasicRepository) PutProducts(ctx context.Context, p Product) error {
 }
 
 func (r *elasicRepository) GetProductById(ctx context.Context, id string) (*Product, error) {
-
-	res, err := r.client.Get().Index("catalog").Type("product").Id(p.ID).Do(ctx)
+	res, err := r.client.Get().Index("catalog").Type("product").Id(id).Do(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -82,8 +80,7 @@ func (r *elasicRepository) ListProducts(ctx context.Context, skip, take uint64) 
 	products := []Product{}
 
 	for _, hit := range res.Hits.Hits {
-	p:
-		ProductDocument{}
+		p := productDocument{}
 		if err := json.Unmarshal(*hit.Source, &p); err == nil {
 			products = append(products, Product{
 				ID:          hit.Id,
@@ -100,11 +97,11 @@ func (r *elasicRepository) ListProducts(ctx context.Context, skip, take uint64) 
 func (r *elasicRepository) ListProductsById(ctx context.Context, id []string) ([]Product, error) {
 
 	items := []*elastic.MultiGetItem{}
-	for _, id := range ids {
-		items = append(items, elastic.NewMultiGetItem().Index("catalog").Type("product").Id(id))
+	for _, i := range id {
+		items = append(items, elastic.NewMultiGetItem().Index("catalog").Type("product").Id(i))
 	}
 
-	res, err := client.MultiGet().Add(items...).Do(ctx)
+	res, err := r.client.MultiGet().Add(items...).Do(ctx)
 	if err != nil {
 		log.Println(err)
 		return nil, err
@@ -112,7 +109,7 @@ func (r *elasicRepository) ListProductsById(ctx context.Context, id []string) ([
 
 	products := []Product{}
 	for _, doc := range res.Docs {
-		p := ProductDocument{}
+		p := productDocument{}
 		if err = json.Unmarshal(*doc.Source, &p); err != nil {
 			products = append(products, Product{ID: doc.Id, Name: p.Name, Description: p.Description, Price: p.Price})
 		}
@@ -130,7 +127,7 @@ func (r *elasicRepository) SearchProducts(ctx context.Context, query string, ski
 	products := []Product{}
 
 	for _, hit := range res.Hits.Hits {
-		p := ProductDocument{}
+		p := productDocument{}
 		if err = json.Unmarshal(*hit.Source, &p); err == nil {
 			products = append(products, Product{ID: hit.Id, Name: p.Name, Description: p.Description, Price: p.Price})
 		}
