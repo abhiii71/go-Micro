@@ -197,3 +197,5 @@ google.golang.org/protobuf/types/known/timestamppb
 gopkg.in/olivere/elastic.v5
 gopkg.in/olivere/elastic.v5/config
 gopkg.in/olivere/elastic.v5/uritemplates
+# github.com/abhiii71/go-Micro/account => ./account
+# github.com/abhiii71/go-Micro/catalog => ./catalog

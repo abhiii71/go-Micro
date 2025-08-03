@@ -1,40 +1,18 @@
-# Stage 1: Build the Go binary
-FROM golang:1.24-alpine AS builder
-
-# Use a faster mirror to avoid slow/hanging apk installs
-RUN sed -i 's/dl-cdn.alpinelinux.org/mirrors.aliyun.com/' /etc/apk/repositories && \
-    apk --no-cache add gcc g++ make ca-certificates
+FROM golang:1.24-alpine AS build
 
 
-# Set working directory inside container
-WORKDIR /app
+RUN apk --no-cache add gcc g++ make ca-certificates
 
-# Copy module files
+WORKDIR /go/src/github.com/abhiii71/go-Micro
+
 COPY go.mod go.sum ./
+RUN go mod download
 
-# Copy vendor directory
-COPY vendor ./vendor
+COPY account account
 
-# Copy account service source code
-COPY account ./account
+RUN go build -o /go/bin/app ./account/cmd/account
 
-# Build the binary using vendored modules
-RUN go build -mod=vendor -o /app/bin/account ./account/cmd/account
-
-# Stage 2: Run
-FROM alpine:3.18
-
-# Install CA certificates (for TLS/HTTPS support)
-RUN apk --no-cache add ca-certificates
-
-# Set working directory
+FROM alpine:3.11
 WORKDIR /usr/bin
-
-# Copy built binary from builder stage
-COPY --from=builder /app/bin/account .
-
-# Expose application port
-EXPOSE 8080
-
-# Run the binary
-CMD ["./account"]
+COPY --from=build /go/bin/app .
+CMD ["./app"]
