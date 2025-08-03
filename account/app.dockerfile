@@ -1,24 +1,38 @@
-FROM golang:1.13-alpine3.11 AS build 
+# Stage 1: Build
+FROM golang:1.21-alpine AS builder
 
-RUN apk --no-cache add gcc c++ make  ca-certificates
+# Install required build dependencies
+RUN apk --no-cache add gcc g++ make ca-certificates
 
-WORKDIR /home/abhiii71/go-projects/personal/go-grpc-graphql-micro/account
+# Set working directory inside container
+WORKDIR /app
 
+# Copy module files
 COPY go.mod go.sum ./
 
-copy vendor vendor
+# Copy vendor directory
+COPY vendor ./vendor
 
-copy account account
+# Copy account service source code
+COPY account ./account
 
-RUN GO111MODULE=on go build -mod vendor  -o /go/bin/app ./account/cmd/account
+# Build the binary using vendored modules
+RUN go build -mod=vendor -o /app/bin/account ./account/cmd/account
 
+# Stage 2: Run
+FROM alpine:3.18
 
-FROM alpine:3.11
+# Install CA certificates (for TLS/HTTPS support)
+RUN apk --no-cache add ca-certificates
 
+# Set working directory
 WORKDIR /usr/bin
 
-COPY --from=build /go/bin .
+# Copy built binary from builder stage
+COPY --from=builder /app/bin/account .
 
+# Expose application port
 EXPOSE 8080
 
-CMD ["app"]
+# Run the binary
+CMD ["./account"]

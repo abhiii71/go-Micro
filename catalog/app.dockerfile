@@ -1,24 +1,38 @@
-FROM golang:1.13-alpine3.11 AS build 
+# Stage 1: Build
+FROM golang:1.21-alpine AS builder
 
-RUN apk --no-cache add gcc c++ make  ca-certificates
+# Install necessary build tools
+RUN apk --no-cache add gcc g++ make ca-certificates
 
-WORKDIR /home/abhiii71/go-projects/personal/go-grpc-graphql-micro/catalog
+# Set working directory
+WORKDIR /app
 
+# Copy Go module files
 COPY go.mod go.sum ./
 
-copy vendor vendor
+# Copy vendor dependencies
+COPY vendor ./vendor
 
-copy catalog catalog
+# Copy catalog service code
+COPY catalog ./catalog
 
-RUN GO111MODULE=on go build -mod vendor  -o /go/bin/app ./catalog/cmd/catalog
+# Build the binary
+RUN go build -mod=vendor -o /app/bin/catalog ./catalog/cmd/catalog
 
+# Stage 2: Run
+FROM alpine:3.18
 
-FROM alpine:3.11
+# Install CA certificates (for HTTPS support)
+RUN apk --no-cache add ca-certificates
 
+# Set working directory
 WORKDIR /usr/bin
 
-COPY --from=build /go/bin .
+# Copy the compiled binary from the builder
+COPY --from=builder /app/bin/catalog .
 
+# Expose the port
 EXPOSE 8080
 
-CMD ["app"]
+# Run the service
+CMD ["./catalog"]
