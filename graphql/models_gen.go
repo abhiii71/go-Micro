@@ -15,14 +15,19 @@ type Mutation struct {
 
 type Order struct {
 	ID         string            `json:"id"`
-	CreatedAt  time.Time         `json:"CreatedAt"`
+	CreatedAt  time.Time         `json:"createdAt"`
 	TotalPrice float64           `json:"totalPrice"`
-	Product    []*OrderedProduct `json:"Product"`
+	Products   []*OrderedProduct `json:"products"`
 }
 
 type OrderInput struct {
-	AccountID string                 `json:"accountId"`
-	Products  []*OrderedProductInput `json:"products"`
+	AccountID string               `json:"accountId"`
+	Products  []*OrderProductInput `json:"products"`
+}
+
+type OrderProductInput struct {
+	ID       string `json:"id"`
+	Quantity int    `json:"quantity"`
 }
 
 type OrderedProduct struct {
@@ -30,17 +35,12 @@ type OrderedProduct struct {
 	Name        string  `json:"name"`
 	Description string  `json:"description"`
 	Price       float64 `json:"price"`
-	Quantities  int     `json:"quantities"`
-}
-
-type OrderedProductInput struct {
-	ID       string `json:"id"`
-	Quantity int    `json:"quantity"`
+	Quantity    int     `json:"quantity"`
 }
 
 type PaginationInput struct {
-	Skip int `json:"skip"`
-	Take int `json:"take"`
+	Skip *int `json:"skip,omitempty"`
+	Take *int `json:"take,omitempty"`
 }
 
 type Product struct {

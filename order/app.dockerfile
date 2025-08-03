@@ -1,10 +1,10 @@
+# Stage 1: Build the Go binary
+FROM golang:1.24-alpine AS builder
 
+# Use a faster mirror to avoid slow/hanging apk installs
+RUN sed -i 's/dl-cdn.alpinelinux.org/mirrors.aliyun.com/' /etc/apk/repositories && \
+    apk --no-cache add gcc g++ make ca-certificates
 
-# Stage 1: Build
-FROM golang:1.21-alpine AS builder
-
-# Install build tools
-RUN apk --no-cache add gcc g++ make ca-certificates
 
 # Set working directory
 WORKDIR /app

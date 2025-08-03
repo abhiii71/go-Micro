@@ -22,6 +22,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	log.Printf("Connecting to: AccountURL=%s, CatalogURL=%s, OrderURL=%s", cfg.AccountURL, cfg.CatalogURL, cfg.OrderURL)
 
 	s, err := NewGraphQLServer(cfg.AccountURL, cfg.CatalogURL, cfg.OrderURL)
 	if err != nil {
